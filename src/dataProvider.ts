@@ -51,7 +51,7 @@ export const dataProvider: DataProvider = {
 
                 // Query Supabase directly for search
                 const { sort, pagination } = rest;
-                const { page, perPage } = pagination;
+                const { page = 1, perPage = 10 } = pagination || {};
                 const rangeFrom = (page - 1) * perPage;
                 const rangeTo = rangeFrom + perPage - 1;
 
