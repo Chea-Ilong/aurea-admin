@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Card, CardContent, Typography, Box, Divider, Chip, Avatar } from '@mui/material';
+import { useMemo, useState } from 'react';
+import { Card, CardContent, Typography, Box, Divider, Chip, Avatar, Select, MenuItem } from '@mui/material';
 import { useGetList, useAuthenticated } from 'react-admin';
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
@@ -163,15 +163,39 @@ const activityTypeConfig: Record<string, { color: string; label: string }> = {
     onboarding: { color: '#FB8500', label: 'Onboarding' },
 };
 
+const formatRelativeTime = (iso: string) => {
+    const diff = Date.now() - new Date(iso).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    return `${days}d ago`;
+};
+
 export const Dashboard = () => {
     useAuthenticated();
 
+    const [timeRange, setTimeRange] = useState('all');
+
+    const startDate = useMemo(() => {
+        if (timeRange === 'all') return null;
+        const date = new Date();
+        if (timeRange === 'year') date.setFullYear(date.getFullYear() - 1);
+        if (timeRange === 'month') date.setMonth(date.getMonth() - 1);
+        if (timeRange === 'week') date.setDate(date.getDate() - 7);
+        return date.toISOString();
+    }, [timeRange]);
+
+    const createdAtFilter = useMemo(() => startDate ? { 'created_at@gte': startDate } : {}, [startDate]);
+    const startedAtFilter = useMemo(() => startDate ? { 'started_at@gte': startDate } : {}, [startDate]);
+
     // Fetch counts and data
-    const { total: totalUsers, data: users } = useGetList('users', { pagination: { page: 1, perPage: 50 }, sort: { field: 'created_at', order: 'DESC' } });
-    const { total: totalProjects, data: projects } = useGetList('project_price', { pagination: { page: 1, perPage: 50 }, sort: { field: 'created_at', order: 'DESC' } });
-    const { total: totalBenchmarks, data: benchmarks } = useGetList('market_benchmarks', { pagination: { page: 1, perPage: 20 } });
-    const { total: totalInvoices, data: invoices } = useGetList('invoice', { pagination: { page: 1, perPage: 10 }, sort: { field: 'created_at', order: 'DESC' } });
-    const { total: totalOnboarding, data: onboardingSessions } = useGetList('onboarding_sessions', { pagination: { page: 1, perPage: 50 }, sort: { field: 'started_at', order: 'DESC' } });
+    const { total: totalUsers, data: users } = useGetList('users', { filter: createdAtFilter, pagination: { page: 1, perPage: 50 }, sort: { field: 'created_at', order: 'DESC' } });
+    const { total: totalProjects, data: projects } = useGetList('project_price', { filter: createdAtFilter, pagination: { page: 1, perPage: 50 }, sort: { field: 'created_at', order: 'DESC' } });
+    const { total: totalBenchmarks, data: benchmarks } = useGetList('market_benchmarks', { pagination: { page: 1, perPage: 50 } });
+    const { total: totalInvoices, data: invoices } = useGetList('invoice', { filter: createdAtFilter, pagination: { page: 1, perPage: 10 }, sort: { field: 'created_at', order: 'DESC' } });
+    const { total: totalOnboarding, data: onboardingSessions } = useGetList('onboarding_sessions', { filter: startedAtFilter, pagination: { page: 1, perPage: 50 }, sort: { field: 'started_at', order: 'DESC' } });
     const { total: totalPricingProfiles } = useGetList('pricing_profiles', { pagination: { page: 1, perPage: 1 } });
     const { data: categories } = useGetList('category', { pagination: { page: 1, perPage: 50 } });
     const { data: userCategories } = useGetList('user_category', { pagination: { page: 1, perPage: 200 } });
@@ -282,26 +306,47 @@ export const Dashboard = () => {
         return items.sort((a, b) => b.raw - a.raw).slice(0, 10);
     }, [users, projects, invoices, onboardingSessions]);
 
-    const formatRelativeTime = (iso: string) => {
-        const diff = Date.now() - new Date(iso).getTime();
-        const mins = Math.floor(diff / 60000);
-        if (mins < 60) return `${mins}m ago`;
-        const hours = Math.floor(mins / 60);
-        if (hours < 24) return `${hours}h ago`;
-        const days = Math.floor(hours / 24);
-        return `${days}d ago`;
-    };
-
     return (
         <Box sx={{ mt: 2, mb: 4, px: { xs: 1, sm: 2, md: 3 }, maxWidth: 1400, margin: '0 auto' }}>
             {/* Header */}
-            <Box sx={{ mb: 4, mt: 2 }}>
-                <Typography variant="h5" sx={{ fontWeight: 900, color: t.text, mb: 0.5, letterSpacing: '-0.02em' }}>
-                    Dashboard
-                </Typography>
-                <Typography variant="body2" sx={{ color: t.textSec, fontWeight: 500 }}>
-                    Overview of your AUREA platform metrics and recent activity.
-                </Typography>
+            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2, mb: 4, mt: 2 }}>
+                <Box>
+                    <Typography variant="h5" sx={{ fontWeight: 900, color: t.text, mb: 0.5, letterSpacing: '-0.02em' }}>
+                        Dashboard
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: t.textSec, fontWeight: 500 }}>
+                        Overview of your AUREA platform metrics and recent activity.
+                    </Typography>
+                </Box>
+
+                {/* Time Range Filter */}
+                <Select
+                    size="small"
+                    value={timeRange}
+                    onChange={(e) => setTimeRange(e.target.value)}
+                    displayEmpty
+                    sx={{
+                        minWidth: 160,
+                        border: t.border,
+                        borderRadius: '8px',
+                        boxShadow: '2px 2px 0px #1a1a1a',
+                        bgcolor: t.white,
+                        color: t.text,
+                        fontWeight: 700,
+                        fontSize: '0.875rem',
+                        '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+                        transition: 'all 0.15s ease',
+                        '&:hover': {
+                            transform: 'translate(-2px, -2px)',
+                            boxShadow: '4px 4px 0px #1a1a1a',
+                        },
+                    }}
+                >
+                    <MenuItem value="all" sx={{ fontWeight: 600, fontSize: '0.875rem' }}>All Time</MenuItem>
+                    <MenuItem value="year" sx={{ fontWeight: 600, fontSize: '0.875rem' }}>Past Year</MenuItem>
+                    <MenuItem value="month" sx={{ fontWeight: 600, fontSize: '0.875rem' }}>Past Month</MenuItem>
+                    <MenuItem value="week" sx={{ fontWeight: 600, fontSize: '0.875rem' }}>Past Week</MenuItem>
+                </Select>
             </Box>
 
             {/* Top Stat Cards — 6 cards in 2 rows on md, 3 cols */}

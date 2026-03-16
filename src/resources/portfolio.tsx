@@ -35,6 +35,7 @@ export const PortfolioShow = () => (
             <TextField source="id" />
             <TextField source="user_id" />
             <UrlField source="portfolio_url" />
+            <UrlField source="portfolio_cover_url" />
             <BooleanField source="is_public" />
             <DateField source="created_at" />
             <DateField source="updated_at" />
@@ -47,6 +48,7 @@ export const PortfolioCreate = () => (
         <SimpleForm>
             <TextInput source="user_id" required />
             <TextInput source="portfolio_url" type="url" />
+            <TextInput source="portfolio_cover_url" type="url" />
             <BooleanInput source="is_public" defaultValue={false} />
         </SimpleForm>
     </Create>
@@ -58,6 +60,7 @@ export const PortfolioEdit = () => (
             <TextInput source="id" disabled />
             <TextInput source="user_id" disabled />
             <TextInput source="portfolio_url" type="url" />
+            <TextInput source="portfolio_cover_url" type="url" />
             <BooleanInput source="is_public" />
         </SimpleForm>
     </Edit>

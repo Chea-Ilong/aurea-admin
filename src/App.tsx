@@ -2,7 +2,7 @@ import { Admin, Resource } from 'react-admin';
 import { dataProvider } from './dataProvider';
 import { authProvider } from './authProvider';
 import { Dashboard } from './Dashboard';
-import { supabaseTheme, supabaseDarkTheme } from './theme';
+import { supabaseTheme } from './theme';
 import { LoginPage } from 'ra-supabase';
 import { UserList, UserShow, UserEdit, UserCreate } from './resources/users';
 import { UserProfileList, UserProfileShow, UserProfileCreate, UserProfileEdit } from './resources/user_profile';
@@ -23,23 +23,22 @@ export const App = () => (
     authProvider={authProvider}
     dashboard={Dashboard}
     theme={supabaseTheme}
-    darkTheme={supabaseDarkTheme}
-    loginPage={LoginPage}
+    loginPage={<LoginPage disableForgotPassword />}
     requireAuth
   >
-    <Resource name="users" list={UserList} show={UserShow} create={UserCreate} edit={UserEdit} recordRepresentation="email" />
-    <Resource name="user_profile" list={UserProfileList} show={UserProfileShow} create={UserProfileCreate} edit={UserProfileEdit} options={{ label: 'Profiles' }} />
-    <Resource name="portfolio" list={PortfolioList} show={PortfolioShow} create={PortfolioCreate} edit={PortfolioEdit} options={{ label: 'Portfolios' }} />
-    <Resource name="category" list={CategoryList} show={CategoryShow} create={CategoryCreate} edit={CategoryEdit} options={{ label: 'Categories' }} />
-    <Resource name="user_category" list={UserCategoryList} show={UserCategoryShow} create={UserCategoryCreate} edit={UserCategoryEdit} options={{ label: 'User Categories' }} />
-    <Resource name="project_price" list={ProjectList} show={ProjectShow} create={ProjectCreate} edit={ProjectEdit} options={{ label: 'Projects' }} />
-    <Resource name="project_deliverable" list={ProjectDeliverableList} show={ProjectDeliverableShow} create={ProjectDeliverableCreate} edit={ProjectDeliverableEdit} options={{ label: 'Deliverables' }} />
-    <Resource name="base_price" list={BasePriceList} show={BasePriceShow} create={BasePriceCreate} edit={BasePriceEdit} options={{ label: 'Base Pricing' }} />
-    <Resource name="pricing_profiles" list={PricingProfileList} show={PricingProfileShow} create={PricingProfileCreate} edit={PricingProfileEdit} options={{ label: 'Pricing Profiles' }} />
-    <Resource name="market_benchmarks" list={BenchmarkList} show={BenchmarkShow} create={BenchmarkCreate} edit={BenchmarkEdit} options={{ label: 'Market Benchmarks' }} />
-    <Resource name="invoice" list={InvoiceList} show={InvoiceShow} create={InvoiceCreate} edit={InvoiceEdit} options={{ label: 'Invoices' }} />
-    <Resource name="onboarding_sessions" list={OnboardingSessionList} show={OnboardingSessionShow} create={OnboardingSessionCreate} edit={OnboardingSessionEdit} options={{ label: 'Onboarding' }} />
-  </Admin>
+  <Resource name="users" list={UserList} show={UserShow} create={UserCreate} edit={UserEdit} recordRepresentation="email" />
+  <Resource name="user_profile" list={UserProfileList} show={UserProfileShow} create={UserProfileCreate} edit={UserProfileEdit} options={{ label: 'Profiles' }} />
+  <Resource name="portfolio" list={PortfolioList} show={PortfolioShow} create={PortfolioCreate} edit={PortfolioEdit} options={{ label: 'Portfolios' }} />
+  <Resource name="category" list={CategoryList} show={CategoryShow} create={CategoryCreate} edit={CategoryEdit} options={{ label: 'Categories' }} />
+  <Resource name="user_category" list={UserCategoryList} show={UserCategoryShow} create={UserCategoryCreate} edit={UserCategoryEdit} options={{ label: 'User Categories' }} />
+  <Resource name="project_price" list={ProjectList} show={ProjectShow} create={ProjectCreate} edit={ProjectEdit} options={{ label: 'Projects' }} />
+  <Resource name="project_deliverable" list={ProjectDeliverableList} show={ProjectDeliverableShow} create={ProjectDeliverableCreate} edit={ProjectDeliverableEdit} options={{ label: 'Deliverables' }} />
+  <Resource name="base_price" list={BasePriceList} show={BasePriceShow} create={BasePriceCreate} edit={BasePriceEdit} options={{ label: 'Base Pricing' }} />
+  <Resource name="pricing_profiles" list={PricingProfileList} show={PricingProfileShow} create={PricingProfileCreate} edit={PricingProfileEdit} options={{ label: 'Pricing Profiles' }} />
+  <Resource name="market_benchmarks" list={BenchmarkList} show={BenchmarkShow} create={BenchmarkCreate} edit={BenchmarkEdit} options={{ label: 'Market Benchmarks' }} />
+  <Resource name="invoice" list={InvoiceList} show={InvoiceShow} create={InvoiceCreate} edit={InvoiceEdit} options={{ label: 'Invoices' }} />
+  <Resource name="onboarding_sessions" list={OnboardingSessionList} show={OnboardingSessionShow} create={OnboardingSessionCreate} edit={OnboardingSessionEdit} options={{ label: 'Onboarding' }} />
+</Admin>
 );
 
 export default App;

@@ -54,6 +54,7 @@ export const UserList = () => (
             <TextField source="first_name" label="First Name" />
             <TextField source="last_name" label="Last Name" />
             <TextField source="auth_provider" label="Provider" />
+            <TextField source="role" label="Role" />
             <BooleanField source="email_verified" label="Verified" />
             <DateField source="created_at" label="Joined" />
             <ShowButton />
@@ -70,6 +71,7 @@ export const UserShow = () => (
             <TextField source="first_name" />
             <TextField source="last_name" />
             <TextField source="auth_provider" />
+            <TextField source="role" />
             <TextField source="google_id" />
             <BooleanField source="email_verified" />
             <TextField source="verification_otp" />
@@ -94,6 +96,10 @@ export const UserCreate = () => (
                 { id: 'email', name: 'Email' },
                 { id: 'google', name: 'Google' },
             ]} defaultValue="email" />
+            <SelectInput source="role" choices={[
+                { id: 'user', name: 'User' },
+                { id: 'admin', name: 'Admin' },
+            ]} defaultValue="user" />
             <TextInput source="google_id" />
         </SimpleForm>
     </Create>
@@ -109,6 +115,10 @@ export const UserEdit = () => (
             <SelectInput source="auth_provider" choices={[
                 { id: 'email', name: 'Email' },
                 { id: 'google', name: 'Google' },
+            ]} />
+            <SelectInput source="role" choices={[
+                { id: 'user', name: 'User' },
+                { id: 'admin', name: 'Admin' },
             ]} />
             <TextInput source="google_id" />
             <BooleanInput source="email_verified" />
